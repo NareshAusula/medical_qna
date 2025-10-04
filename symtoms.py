@@ -8,7 +8,9 @@ from zoneinfo import ZoneInfo
 from chat import init_db, log_message
 init_db()
 
+from dotenv import load_dotenv
 
+load_dotenv()
 import google.generativeai as genai
 
 from aiohttp import web
@@ -32,8 +34,12 @@ from botbuilder.schema import (
 from typing import List
 
 # ---------- Configuration ----------
-# (You have a hard-coded key here; consider using an env var for production)
-genai.configure(api_key="AIzaSyAkvEzBriFonJMsKQVcDA5SdlnM8std5t0")
+# Get API key from environment variable
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+if not GEMINI_API_KEY:
+    raise ValueError("GEMINI_API_KEY environment variable is required but not set")
+
+genai.configure(api_key=GEMINI_API_KEY)
 
 # Microsoft Bot Framework app id/password (optional for local dev)
 APP_ID = os.environ.get("MicrosoftAppId", "")

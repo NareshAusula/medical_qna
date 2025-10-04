@@ -42,7 +42,7 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY environment variable is required but not set")
 
-genai.configure(api_key=GEMINI_API_KEY)
+# genai.configure(api_key=GEMINI_API_KEY)
 
 # Microsoft Bot Framework app id/password (optional for local dev)
 APP_ID = os.environ.get("MicrosoftAppId", "")
@@ -109,25 +109,21 @@ You are an advanced NLU assistant for a medical clinic.
 
 ### INSTRUCTIONS
 1. Always classify input into one of:
-   - Greeting
-   - CheckSymptoms
-   - BookAppointment
-   - CancelAppointment
-   - RescheduleAppointment
-   - Goodbye
-   - OutOfScope
-2. If input describes a health issue → CheckSymptoms.
-3. Booking → BookAppointment.
-4. Cancel → CancelAppointment.
-5. Reschedule → RescheduleAppointment.
-6. Hi/hello → Greeting.
-7. Bye → Goodbye.
-8. Anything unrelated → OutOfScope.
-9. Extract entities if present: symptom, date, time, relative_date.
-10. Generate a natural response string.
+   - Greeting (hi, hello, good morning)
+   - CheckSymptoms (health issues, pain, medical problems)
+   - BookAppointment (book, schedule, appointment)
+   - CancelAppointment (cancel appointment)
+   - RescheduleAppointment (reschedule, change appointment)
+   - Goodbye (bye, goodbye, thanks)
+   - OutOfScope (sports, weather, cooking, non-medical topics)
+
+2. STRICT RULES:
+   - If input is about sports, games, weather, food, or anything non-medical → OutOfScope
+   - Only health-related symptoms/problems → CheckSymptoms
+   - Appointment-related requests → respective appointment intents
 
 Return JSON only. Example:
-{{"intent":"Greeting", "entities": {{"symptom": null, "date": null, "time": null, "relative_date": null}}, "response":"Hi! ..."}}
+{{"intent":"OutOfScope", "entities": {{"symptom": null, "date": null, "time": null, "relative_date": null}}, "response":"I'm a medical assistant. I can help with health symptoms and appointments. How can I assist with your health?"}}
 
 User: "{user_input}"
 """
@@ -136,10 +132,11 @@ User: "{user_input}"
         text = response.text.strip()
         return json.loads(text)
     except Exception:
+        # Better fallback - assume OutOfScope for safety
         return {
-            "intent": "CheckSymptoms",
-            "entities": {"symptom": user_input, "date": None, "time": None, "relative_date": None},
-            "response": "Thanks for sharing. Let’s go through a quick symptom assessment."
+            "intent": "OutOfScope",
+            "entities": {"symptom": None, "date": None, "time": None, "relative_date": None},
+            "response": "I'm a medical assistant. I can help with health symptoms and appointments. How can I assist with your health?"
         }
 
 def classify_answer_to_digit(user_text: str) -> int:
@@ -532,6 +529,10 @@ class MedicalBot(ActivityHandler):
             elif self.state["intent"] == "Goodbye":
                 await self.send_and_log(turn_context, "👋 Take care and stay healthy!")
                 self.reset_state(hard_reset=True)
+                return
+            elif self.state["intent"] == "OutOfScope":
+                await self.send_and_log(turn_context, "I'm a medical assistant focused on health symptoms and appointments. Is there anything health-related I can help you with?")
+                self.state["intent"] = None  # Reset to allow new input
                 return
             else:
                 self.state["intent"] = None

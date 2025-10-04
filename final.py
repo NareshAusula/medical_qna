@@ -286,7 +286,7 @@ from botbuilder.core import (
 )
 
 # --- Configure Gemini ---
-genai.configure(api_key="AIzaSyAkvEzBriFonJMsKQVcDA5SdlnM8std5t0")  # replace with your Gemini key
+genai.configure(api_key="GEMINI_KEY")  # replace with your Gemini key
 
 
 # --- Emergency Check ---
