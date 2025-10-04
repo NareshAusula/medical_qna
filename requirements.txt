@@ -1,0 +1,21 @@
+# Core Microsoft Bot Framework SDK
+botbuilder-core
+botbuilder-dialogs
+
+# For LUIS (Natural Language Understanding)
+botbuilder-ai
+
+# Web server (needed to host the bot locally)
+aiohttp
+
+# State storage (memory, can replace with Cosmos/SQL later)
+botbuilder-integration-aiohttp
+
+# For running async inside Jupyter Notebooks (optional)
+nest_asyncio
+
+# Environment variables management
+python-dotenv
+
+# Google Generative AI
+google-generativeai
